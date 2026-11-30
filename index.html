@@ -26,17 +26,8 @@ h1.bitti::after { content:""; }
 
 /* Kar gibi yağan kalpler */
 #kar { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1; }
-#kar span {
-  position:absolute; top:-2rem; color:var(--kirmizi);
-  animation: kar linear forwards; will-change: transform;
-}
-@keyframes kar {
-  0%   { transform: translate(0, 0); }
-  25%  { transform: translate(var(--s), 28vh); }
-  50%  { transform: translate(calc(var(--s) * -1), 56vh); }
-  75%  { transform: translate(var(--s), 84vh); }
-  100% { transform: translate(0, 115vh); }
-}
+#kar span { position:absolute; top:-30px; display:block; line-height:0; color:#e10600; }
+#kar svg { display:block; fill:currentColor; }
 
 /* Soru ve düğmeler */
 .soruAlani { opacity:0; transition: opacity 1s; text-align:center; position:relative; z-index:2; width:100%; max-width:520px; }
@@ -54,7 +45,6 @@ button:hover { background:var(--kirmizi); color:#fff; transform:scale(1.05); }
 .sonuc.acik { display:block; }
 
 @media (max-width:600px) { .wrap { flex-direction:column; } .flower { width:90px; } }
-@media (prefers-reduced-motion: reduce) { #kar { display:none; } }
 </style>
 </head>
 <body>
@@ -103,16 +93,22 @@ const $ = (id) => document.getElementById(id);
 /* Kar gibi yağan kalpler */
 function kalpEkle(baslangicta) {
   const s = document.createElement("span");
-  const sure = 9 + Math.random() * 9;
-  s.textContent = "❤";
+  const boy = 9 + Math.random() * 16;
+  const sure = 9000 + Math.random() * 9000;
+  const sal = 15 + Math.random() * 35;
+  const yuk = window.innerHeight + 60;
+  s.innerHTML = '<svg viewBox="0 0 24 22" width="' + boy + '" height="' + (boy * 22 / 24) + '"><path d="M12 21.5C5 16 1 12.2 1 7.6 1 4.4 3.5 2 6.6 2c2 0 3.9 1 5.4 3C13.500 3 15.400 2 17.400 2 20.500 2 23 4.400 23 7.600c0 4.600-4 8.400-11 13.900z"/></svg>';
   s.style.left = Math.random() * 100 + "vw";
-  s.style.fontSize = (9 + Math.random() * 16) + "px";
   s.style.opacity = (0.45 + Math.random() * 0.55).toFixed(2);
-  s.style.setProperty("--s", (15 + Math.random() * 35) + "px");
-  s.style.animationDuration = sure + "s";
-  if (baslangicta) s.style.animationDelay = "-" + (Math.random() * sure) + "s";
   $("kar").appendChild(s);
-  setTimeout(() => s.remove(), sure * 1000 + 100);
+  const a = s.animate([
+    { transform: "translate(0px, 0px)" },
+    { transform: "translate(" + sal + "px, " + yuk * 0.25 + "px)" },
+    { transform: "translate(" + (-sal) + "px, " + yuk * 0.5 + "px)" },
+    { transform: "translate(" + sal + "px, " + yuk * 0.75 + "px)" },
+    { transform: "translate(0px, " + yuk + "px)" }
+  ], { duration: sure, delay: baslangicta ? -Math.random() * sure : 0, easing: "linear", fill: "forwards" });
+  a.onfinish = () => s.remove();
 }
 for (let i = 0; i < 45; i++) kalpEkle(true);
 setInterval(() => { if (!document.hidden) kalpEkle(false); }, 260);
